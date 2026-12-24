@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+l/9gwy0na5H0jVQrB0d/8of5cyWbKkEmgURkjk+I9M=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CVh/o2pxUuYpB69zQuLaq6qfTaHlGBrcwM5nIFe8YkA=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -11,7 +11,7 @@
 <title>Tu plan · Hera Zenter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --terracota:#9A4215; --carbon:#424949; --texto:#2B2B2B; --gris:#5E5E5E;
@@ -43,6 +43,24 @@ p,.sub{font-size:17px;line-height:1.45;color:var(--gris)}
 .dato span:first-child{color:var(--gris)}
 .aviso{background:var(--terracota-suave);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.4;color:var(--texto)}
 .aviso.ok{background:var(--verde-suave);color:var(--verde-texto)}
+/* Hera Conmigo (Olmo 23-dic): tarjeta «Calma activa» con la foto del iPad y el iPhone del Inicio. Celular: el iPhone; desde 520 px: los dos. */
+.hc{position:relative;display:flex;align-items:stretch;overflow:hidden;min-height:176px;border-radius:18px;background:#EFE6DA;color:var(--carbon);text-decoration:none;text-shadow:none;
+  box-shadow:0 1px 2px rgba(66,73,73,.06),0 10px 28px rgba(66,73,73,.10);transition:transform .15s ease}
+.hc:active{transform:scale(.985)}
+.hc:focus-visible{outline:3px solid var(--carbon);outline-offset:3px}
+.hc-txt{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:18px 4px 18px 18px}
+.hc-sub{display:flex;align-items:baseline;gap:7px;font-size:12px;line-height:1.35;letter-spacing:.1em;text-transform:uppercase}
+.hc-sub::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--terracota);transform:translateY(-1px)}
+.hc-tit{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:30px;line-height:1.02}
+.hc-tit em{font-style:italic}
+.hc-des{font-size:16px;line-height:1.35}
+.hc-ir{font-size:16px;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.hc-img{flex:none;position:relative;width:128px}
+.hc-img img{position:absolute;display:block;left:4px;top:18px;width:108px;height:216px;border-radius:17px;box-shadow:0 10px 24px rgba(66,73,73,.22)}
+@media (max-width:350px){.hc{min-height:150px}.hc-des{display:none}}
+@media (max-height:640px) and (max-width:519px){.rc .hc{min-height:132px}.rc .hc-des{display:none}}   /* celular bajito: los botones del final siempre se ven */
+@media (min-width:520px){.hc{min-height:204px}.hc-txt{padding:20px 0 20px 22px}.hc-tit{font-size:34px}.hc-img{width:52%}
+  .hc-img img{left:auto;right:0;top:50%;width:100%;height:auto;border-radius:0;box-shadow:none;transform:translateY(-50%)}}
 label{font-size:15px;color:var(--gris);display:block;margin-bottom:6px}
 .campo{width:100%;border:1.5px solid var(--crema);background:#fff;border-radius:12px;padding:14px 16px;outline:0;font-size:18px}
 .campo:focus{border-color:var(--pizarra)}
@@ -72,7 +90,8 @@ a.btn{text-decoration:none}
 .oferta b{display:block;font-family:Poppins;font-weight:600;font-size:18px;line-height:1.25;color:#fff}
 .oferta span{display:block;font-size:15px;line-height:1.35;color:rgba(255,255,255,.92);margin-top:3px}
 .oferta .of-flecha{flex:none;margin-left:auto;font-size:22px;opacity:.9;animation:ofFlecha 1.8s ease-in-out infinite}
-.oferta.pausa{--c1:#8FA3AB;--c2:#4F5E65}.oferta.plan_chico{--c1:#6E9A78;--c2:#2E5A3A}.oferta.horario{--c1:#C2662A;--c2:#7A3410}
+.oferta.pausa{--c1:#8FA3AB;--c2:#4F5E65}.oferta.plan_chico{--c1:#82927F;--c2:#4C5D4F}.oferta.horario{--c1:#C2662A;--c2:#7A3410}
+.oferta.plan_chico::after{opacity:.5}   /* verde más tenue (Olmo 23-dic) */
 .op.salir{background:transparent;border:1.5px solid rgba(66,73,73,.18);box-shadow:none;margin-top:6px;animation:ofEntra .55s ease both;animation-delay:.5s}
 .op.salir b{font-family:Jost;font-weight:500;font-size:16px;color:var(--gris)}
 .op.salir span{font-size:14px;color:#8A8A8A}
@@ -475,7 +494,13 @@ const n1 = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 // «Ana L., Sofía M. y Caro R.» (+ «y N más» si hay más frecuentes que nombres).
 const listaNombres = (ns, total) => { const mas = total - ns.length; const xs = mas > 0 ? [...ns, `${mas} más`] : ns; return xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0]; };
 // Hera Conmigo (Olmo 23-nov): solo un AVISO, nunca detiene la baja. El backend decide si sale y con qué texto.
-const avisoHc = (claro = false) => (S.hc ? `<div class="${claro ? 'aviso' : 'rc-nota'}">🏠 ${esc(S.hc.texto)}${S.hc.url ? ` <a href="${esc(S.hc.url)}" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Conócelo</a>` : ''}</div>` : '');
+const HC_FOTO = 'https://static.wixstatic.com/media/9d6afa_e67e6225ffb6407d87b9599a1d6b976d~mv2.jpg/v1';   // la del Inicio: iPad + iPhone, con Belén
+const avisoHc = (claro = false) => (!S.hc ? '' : !S.hc.url ? `<div class="${claro ? 'aviso' : 'rc-nota'}">${esc(S.hc.texto)}</div>`
+  : `<a class="hc" href="${esc(S.hc.url)}" target="_blank" rel="noopener">
+      <span class="hc-txt"><span class="hc-sub">Con membresía activa</span><span class="hc-tit">Hera <em>Conmigo</em></span>
+        <span class="hc-des">Clases en video con tus coaches, para los días que no llegas al estudio.</span><span class="hc-ir">Conócelo</span></span>
+      <span class="hc-img"><picture><source media="(min-width:520px)" srcset="${HC_FOTO}/fill/w_640,h_455,al_c,q_85,enc_auto/hera-conmigo.jpg" width="640" height="455">
+        <img src="${HC_FOTO}/crop/x_1215,y_165,w_518,h_1038/fill/w_324,h_649,al_c,q_85,enc_auto/hera-conmigo-celular.jpg" width="324" height="649" alt=""></picture></span></a>`);
 async function recap() {
   pinta(`<div class="cargando"><i></i><h2>Hola, ${esc(S.nombre)}</h2><p>Estamos juntando tu historia en Hera…</p></div>`);
   const b = await Promise.race([api('bajaRecap', { pase: S.pase }), new Promise(r => setTimeout(() => r({}), 13000))]);
