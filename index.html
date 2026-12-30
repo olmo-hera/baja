@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UOgUoz/JbNB5UGpqQZYFVMzp6qrPpgbZ2o8Iaunqwi8=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T3Y47TtExihK0V4N+XBKTZhqeNbaqivnTQadIVJuaM0=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://static.wixstatic.com data:; connect-src https://www.herazenter.com 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -605,20 +605,21 @@ function elegir() {
   if (vivas.length === 1) { S.o = vivas[0]; return plan(); }
   paso(elegir);
   pinta(`<h1>Hola, ${esc(S.nombre)}</h1><p>Tienes más de un plan. ¿Cuál quieres revisar?</p>
-    ${vivas.map((o, i) => `<button class="op" data-i="${i}"><b>${esc(o.nombre)}</b><span>${o.cobra ? 'Se renueva el ' + esc(fecha(o.cobra)) : esc(estadoTxt(o))}</span></button>`).join('')}`,
+    ${vivas.map((o, i) => `<button class="op" data-i="${i}"><b>${esc(o.nombre)}</b><span>${o.vencida ? 'Tu renovación no se pudo cobrar' : o.cobra ? 'Se renueva el ' + esc(fecha(o.cobra)) : esc(estadoTxt(o))}</span></button>`).join('')}`,
     () => $app.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => { S.o = vivas[+b.dataset.i]; plan(); })));
 }
 const estadoTxt = o => (o.estado === 'PAUSED' ? 'En pausa' : o.yaCancelada ? 'Cancelación en proceso' : 'Activa');
 function plan() {
   const o = S.o; paso(plan);
-  if (o.folio || o.yaCancelada) return pinta(`<h1>${esc(o.nombre)}</h1><div class="aviso ok">${o.folio ? `Ya pediste tu cancelación. Tu folio es <b>${esc(o.folio)}</b>.` : 'Este plan ya está cancelado y no se volverá a cobrar.'} Conservas tus clases hasta el ${esc(fecha(o.fin))}.</div>
+  if (o.folio || o.yaCancelada) return pinta(`<h1>${esc(o.nombre)}</h1><div class="aviso ok">${o.folio ? `Ya pediste tu cancelación. Tu folio es <b>${esc(o.folio)}</b>.` : 'Este plan ya está cancelado y no se volverá a cobrar.'}${o.vencida ? '' : ` Conservas tus clases hasta el ${esc(fecha(o.fin))}.`}</div>
     <p>¿Dudas? Escríbele a recepción por WhatsApp.</p>`);
   pinta(`<h1>Hola, ${esc(S.nombre)}</h1>
     <div class="caja"><h2>${esc(o.nombre)}</h2>
       <div class="dato"><span>Estado</span><span>${esc(estadoTxt(o))}</span></div>
-      ${o.cobra ? `<div class="dato"><span>Próximo cobro</span><span>${esc(fecha(o.cobra))}</span></div>` : ''}
-      <div class="dato"><span>Tus clases siguen hasta</span><span>${esc(fecha(o.fin))}</span></div>
+      ${o.cobra && !o.vencida ? `<div class="dato"><span>Próximo cobro</span><span>${esc(fecha(o.cobra))}</span></div>` : ''}
+      <div class="dato"><span>${o.vencida ? 'Tu periodo terminó el' : 'Tus clases siguen hasta'}</span><span>${esc(fecha(o.fin))}</span></div>
     </div>
+    ${o.vencida ? '<div class="aviso">Tu renovación no se pudo cobrar.</div>' : ''}
     <button class="btn pri" id="seguir">Quiero hacer un cambio</button>`, () => on('seguir', opciones));
 }
 function soloPaquete() {
@@ -676,7 +677,7 @@ function pausa(error = '') {
 function quedarse(opcion) {
   paso(quedarse, opcion);
   const o = S.o, t = opcion === 'plan_chico' ? `Cambiar a ${o.planChico.nombre}` : 'Otro horario o disciplina';
-  pinta(`<h1>${esc(t)}</h1><p>${opcion === 'plan_chico' ? `Tu plan actual sigue hasta el ${esc(fecha(o.fin))}; desde ahí pagas $${Number(o.planChico.precio).toLocaleString('es-MX')} por periodo. Recepción te escribe hoy para hacer el cambio.` : 'Recepción te escribe hoy con horarios y disciplinas que te queden.'}</p>
+  pinta(`<h1>${esc(t)}</h1><p>${opcion === 'plan_chico' ? `${o.vencida ? `Tu periodo terminó el ${esc(fecha(o.fin))}; con el cambio` : `Tu plan actual sigue hasta el ${esc(fecha(o.fin))}; desde ahí`} pagas $${Number(o.planChico.precio).toLocaleString('es-MX')} por periodo. Recepción te escribe hoy para hacer el cambio.` : 'Recepción te escribe hoy con horarios y disciplinas que te queden.'}</p>
     <div class="error" id="err"></div><button class="btn pri" id="ok">Sí, quiero esto</button><button class="btn sec" id="volver">Volver</button>`, () => {
     on('volver', atras);
     on('ok', e => ocupado(e.currentTarget, async () => {
@@ -834,14 +835,14 @@ function cambio(planId) {
       ${o.precio ? `<div class="dato"><span>Tu plan hoy</span><span>${esc(precioCon(o))}</span></div>` : ''}
     </div>
     ${vsTuPlan(p) ? `<div>${vsTuPlan(p)}</div>` : ''}
-    <p>Tu plan actual (${esc(nombreLimpio(o.nombre))}) sigue igual hasta el <b>${esc(fecha(o.fin))}</b>. Recepción te escribe hoy por WhatsApp para hacer el cambio; desde aquí no se cobra nada.</p>
+    <p>Tu plan actual (${esc(nombreLimpio(o.nombre))}) ${o.vencida ? 'terminó su periodo' : 'sigue igual hasta'} el <b>${esc(fecha(o.fin))}</b>. Recepción te escribe hoy por WhatsApp para hacer el cambio; desde aquí no se cobra nada.</p>
     <div class="error" id="err"></div>
     <div class="par"><button class="btn pri" id="ok">Sí, quiero este plan</button><button class="btn sec" id="volver">Volver</button></div>`, () => {
     on('volver', atras);
     on('ok', e => ocupado(e.currentTarget, async () => {
       const b = await api('bajaQuedarse', { pase: S.pase, orderId: o.id, opcion: 'horario', planId: p.planId });
       if (!b.ok) return b.error === 'pase' ? inicio(ERRORES.pase) : void (document.getElementById('err').textContent = b.error === 'plan' ? 'Ese plan ya no está disponible. Elige otro, por favor.' : msj(b));
-      pinta(`<h1>¡Qué gusto que te quedes!</h1><p>Recepción te escribe hoy por WhatsApp para cambiarte a <b>${esc(nombreLimpio(p.nombre))}</b>. Tu plan actual sigue hasta el ${esc(fecha(o.fin))}.${b.folio ? ` Tu folio es <b>${esc(b.folio)}</b>.` : ''}</p>`, null, true);
+      pinta(`<h1>¡Qué gusto que te quedes!</h1><p>Recepción te escribe hoy por WhatsApp para cambiarte a <b>${esc(nombreLimpio(p.nombre))}</b>.${o.vencida ? '' : ` Tu plan actual sigue hasta el ${esc(fecha(o.fin))}.`}${b.folio ? ` Tu folio es <b>${esc(b.folio)}</b>.` : ''}</p>`, null, true);
     }));
   });
 }
@@ -943,10 +944,14 @@ function confirmar() {
   const o = S.o;
   pinta(`<h1>Confirmar cancelación</h1>
     <div class="caja"><h2>${esc(o.nombre)}</h2>
-      <div class="dato"><span>Se cancela al final de tu periodo pagado</span><span>${esc(fecha(o.fin))}</span></div>
-      <div class="dato"><span>Ya no se te cobra después de esa fecha</span><span>✓</span></div>
+      ${o.vencida ? `<div class="dato"><span>Tu periodo pagado terminó el</span><span>${esc(fecha(o.fin))}</span></div>
+      <div class="dato"><span>Tu renovación</span><span>No se cobró</span></div>${o.terminaHoy ? `
+      <div class="dato"><span>Tu plan termina</span><span>Hoy</span></div>` : ''}` : `<div class="dato"><span>Se cancela al final de tu periodo pagado</span><span>${esc(fecha(o.fin))}</span></div>
+      <div class="dato"><span>Ya no se te cobra después de esa fecha</span><span>✓</span></div>`}
       <div class="dato"><span>Costo por cancelar</span><span>Sin costo</span></div></div>
-    <p>${o.ilimitada   // ilimitada: no hay clases sin usar que abonar (Olmo 2-dic)
+    <p>${o.terminaHoy ? 'Al confirmar, tu plan <b>termina hoy</b>: ya no podrás reservar con él y no se te vuelve a cobrar.'
+      : o.vencida ? 'Recepción revisa tu cancelación y te confirma por WhatsApp. Si tienes clases reservadas, las ve contigo.'
+      : o.ilimitada   // ilimitada: no hay clases sin usar que abonar (Olmo 2-dic)
       ? `Puedes seguir viniendo hasta el ${esc(fecha(o.fin))}.`
       : `Conservas tus clases hasta el ${esc(fecha(o.fin))}. Si regresas, te abonamos tus clases sin usar.`}</p>
     ${['tiempo', 'mudanza'].includes(S.encuesta.motivo) ? avisoHc(true) : ''}
@@ -957,11 +962,11 @@ function confirmar() {
   });
 }
 async function enviar(orderId) {
-  const b = await api('bajaConfirmar', { pase: S.pase, orderId, encuesta: S.encuesta, vioOpciones: S.vioOpciones });
+  const b = await api('bajaConfirmar', { pase: S.pase, orderId, encuesta: S.encuesta, vioOpciones: S.vioOpciones, ...(orderId && S.o.terminaHoy ? { visto: 'termina-hoy' } : {}) });
   if (!b.ok) { if (b.error === 'pase') return inicio(ERRORES.pase); const e = document.getElementById('err'); if (e) e.textContent = msj(b); return; }
   if (!orderId) return pinta('<h1>¡Gracias!</h1><p>Tus respuestas nos ayudan mucho. Aquí te esperamos.</p>', null, true);
   pinta(`<h1>Recibimos tu cancelación</h1><div class="caja"><p style="text-align:center">Tu folio</p><div class="folio">${esc(b.folio)}</div></div>
-    <p>${b.cancelada ? 'Tu plan ya quedó cancelado: no se te volverá a cobrar.' : 'Recepción la procesa hoy y te confirma por WhatsApp.'} Conservas tus clases hasta el ${esc(fecha(b.fin || S.o.fin))}.</p>
+    <p>${b.inmediata ? 'Tu plan <b>terminó hoy</b> y no se te volverá a cobrar.' : (b.cancelada ? 'Tu plan ya quedó cancelado: no se te volverá a cobrar.' : 'Recepción la procesa hoy y te confirma por WhatsApp.') + (b.vencida || (!b.fin && S.o.vencida) ? '' : ` Conservas tus clases hasta el ${esc(fecha(b.fin || S.o.fin))}.`)}</p>
     <p>Gracias por el tiempo que entrenaste con nosotras.</p>`, null, true);
 }
 
